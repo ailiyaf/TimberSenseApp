@@ -87,8 +87,36 @@ export const PLOT_20261120_090713_SUMMARY: PlotSummary = {
   nThinningRemove: 17,
 };
 
+/** From ForestToolkit outputs/20261124_090800 (plot.json summary). Tree + stem refinement off (QC'd instances). */
+export const PLOT_20261124_090800_SUMMARY: PlotSummary = {
+  plotAreaM2: 376.11,
+  nInstances: 52,
+  nValidTrees: 45,
+  nRejected: 7,
+  stemsPerHa: 1196.46,
+  dbhCmMean: 25.55,
+  dbhCmMedian: 25.44,
+  dbhCmMin: 12.3,
+  dbhCmMax: 38.12,
+  quadraticMeanDbhCm: 26.52,
+  heightMMean: 19.42,
+  heightMMax: 28.11,
+  basalAreaM2: 1.326,
+  basalAreaM2PerHa: 35.26,
+  woodVolumeM3: 16.136,
+  woodVolumeM3PerHa: 429.01,
+  biomassT: 8.068,
+  biomassTPerHa: 214.51,
+  carbonT: 4.034,
+  co2eT: 14.792,
+  nSpacingConflictTrees: 38,
+  nThinningRemove: 20,
+};
+
 /** Plot 20261120_090713 location — approximate (Okanagan, BC) until the GPS fix is available. */
 const P20261120: LonLat = [-119.2489, 49.8612];
+/** Plot 20261124_090800 location — approximate, ~240 m SW of 20261120_090713 in the same block. */
+const P20261124: LonLat = [-119.25112, 49.85946];
 
 /** Plot FR-01 location (plot.json geo) — approximate until the GPS fix is confirmed. */
 const FR01: LonLat = [73.5237, 33.8086];
@@ -192,7 +220,7 @@ export const catalog: Project[] = [
     status: 'active',
     center: OKANAGAN,
     areaHa: 0,
-    lastCapture: '2026-11-20',
+    lastCapture: '2026-11-24',
     species: ['Douglas-fir', 'Lodgepole pine'],
     targets: {sph: 1200, minDbhCm: 7.5},
     blocks: blocks(
@@ -210,6 +238,15 @@ export const catalog: Project[] = [
               captureDate: '2026-11-20T09:07:13-08:00',
               dataPath: '/data/plots/20261120_090713',
               summary: PLOT_20261120_090713_SUMMARY,
+            },
+            {
+              id: '20261124_090800',
+              name: 'Plot 2026-11-24 09:08',
+              center: P20261124,
+              status: 'processed',
+              captureDate: '2026-11-24T09:08:00-08:00',
+              dataPath: '/data/plots/20261124_090800',
+              summary: PLOT_20261124_090800_SUMMARY,
             },
           ],
         },
