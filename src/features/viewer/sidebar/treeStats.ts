@@ -51,6 +51,11 @@ const REJECT_LABELS: Record<string, string> = {
   too_short: 'Too short',
   no_dbh_pts: 'No points at breast height',
   sparse: 'Too few stem points',
+  // ULS (drone) pipeline reasons — see prepare_plot_uls.py.
+  no_ground_nearby: 'No ground observed nearby',
+  far_above_ground: 'Lowest points far above ground',
+  below_ground: 'Points below the ground model',
+  few_points: 'Too few points',
 };
 
 /** 'too_short(hag_p99=0.54m); no_dbh_pts(n=0)' → [{label:'Too short', detail:'hag_p99=0.54m'}, …] */

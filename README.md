@@ -26,6 +26,7 @@ Python tooling (data prep) needs `python3` with `numpy`, `scipy` and `Pillow`, p
 | `npm run check` | `tsc` + Biome. **Must pass before every PR.** |
 | `npm run lint` | Biome with autofix |
 | `npm run plot:export` | Full export of `testdata/fariy_1_test` → `public/data/plots/fariy_1_test/` (~10 s, plus ~2 min the first time for video) |
+| `npm run plot:export:uls` | Export the drone (ULS) plot `testdata/pnw_zenmusel3_cloud0` → `public/data/plots/pnw_l3_p01/` (~40 s) |
 | `npm run sample` | Regenerate the committed 300k-point `public/data/plots/sample/` |
 | `npm run plot:validate` | Check every plot in `public/data/plots/` against the §5 contracts |
 
@@ -38,6 +39,40 @@ Python tooling (data prep) needs `python3` with `numpy`, `scipy` and `Pillow`, p
 - Raw pipeline output lives in `testdata/` (git-ignored, about 3 GB). See [Test data](#test-data) for where to download it.
 
 Open the sample viewer at `/projects/kotli-sattian/blocks/ks-b01/plots/sample`.
+
+### Drone (ULS) plots
+
+`tools/prepare_plot_uls.py` is the Zenmuse L3 sibling of `prepare_plot.py`: same §5 output contract,
+different input pipeline (ForestFormer3D → WoodCls → ForestToolkit `drone`). It cuts **one plot-sized
+patch** out of a multi-hectare drone cloud, because a whole capture is far too large for the viewer.
+
+```bash
+python3 tools/prepare_plot_uls.py <uls_results_dir> public/data/plots/pnw_l3_p01 \
+    --cloud cloud0 --bbox 619485 5045682 619535 5045732 --name "Plot CG-01"
+```
+
+The committed example is **Plot CG-01** — a 50 × 50 m (0.25 ha) patch of the PNW `cloud0` capture,
+106 valid trees, 96 with a reported DBH — at
+`/projects/pnw-columbia-gorge/blocks/cg-b01/plots/pnw_l3_p01`.
+
+What differs from a backpack plot, and why:
+
+| | backpack (TLS) | drone (ULS) |
+|---|---|---|
+| natural colour | synthesised from class + height | **real RGB** from the L3 (needs `pip install 'laspy[lazrs]'`; without it the tool falls back to the pipeline's colourless PLY) |
+| capture path, video, thumbnails | present | **none** — the viewer's replay/camera layers already no-op on a null `trajectory`, so they simply don't appear |
+| "QSM" column | a real QSM run | the pipeline's drone **stem fit** (`ds_*`), which it reports as its own `primary_qsm`; for grade A/B stems it equals the point-cloud column |
+| DBH rings | `*_dbh_cylinders.ply` | interpolated from `drone/stem_profiles.csv` at 1.3 m ± 5/10 cm |
+| biomass, carbon | from the pipeline | derived: stem volume × `--wood-density` (450 kg/m³ default) |
+| spacing flags | from the pipeline | derived from nearest-neighbour distance vs `--target-sph` |
+| plot summary | the pipeline's | recomputed for the patch (the pipeline's covers all 31.7 ha) |
+
+Everything the tool had to derive is recorded in `plot.json → derived`, so no number in the UI is
+untraceable. ULS data carries no species, so these trees show as **Unclassified**.
+
+Screenshots of this plot in the portal — map drill-down, viewer, tree selection, QSM stem model and
+every colour mode — are in [`docs/screenshots/`](docs/screenshots/), along with two orthographic
+previews rendered straight from `cloud.bin` (canopy from above, and the stand in profile).
 
 ## Test data
 

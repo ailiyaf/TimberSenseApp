@@ -113,6 +113,37 @@ export const PLOT_20261124_090800_SUMMARY: PlotSummary = {
   nThinningRemove: 20,
 };
 
+/**
+ * From public/data/plots/pnw_l3_p01/plot.json — the first **ULS (drone LiDAR)** plot in the app:
+ * a 50 × 50 m patch cut out of the Zenmuse L3 cloud0 capture (tools/prepare_plot_uls.py).
+ * Unlike the backpack plots, biomass here is derived from stem volume × 450 kg/m³, and the spacing
+ * counts come from nearest-neighbour distance, not from the pipeline (see plot.json → `derived`).
+ */
+export const PNW_L3_P01_SUMMARY: PlotSummary = {
+  plotAreaM2: 2500,
+  nInstances: 114,
+  nValidTrees: 106,
+  nRejected: 8,
+  stemsPerHa: 424,
+  dbhCmMean: 31.98,
+  dbhCmMedian: 31.68,
+  dbhCmMin: 13.43,
+  dbhCmMax: 42.88,
+  quadraticMeanDbhCm: 32.51,
+  heightMMean: 21.89,
+  heightMMax: 27.59,
+  basalAreaM2: 7.969,
+  basalAreaM2PerHa: 31.87,
+  woodVolumeM3: 96.804,
+  woodVolumeM3PerHa: 387.21,
+  biomassT: 43.562,
+  biomassTPerHa: 174.25,
+  carbonT: 21.781,
+  co2eT: 79.87,
+  nSpacingConflictTrees: 100,
+  nThinningRemove: 45,
+};
+
 /** Plot 20261120_090713 location — approximate (Okanagan, BC) until the GPS fix is available. */
 const P20261120: LonLat = [-119.2489, 49.8612];
 /** Plot 20261124_090800 location — approximate, ~240 m SW of 20261120_090713 in the same block. */
@@ -188,6 +219,43 @@ const OKANAGAN: LonLat = [-119.25, 49.86];
 const CARIBOO: LonLat = [-122.35, 52.18];
 const KOOTENAY: LonLat = [-117.35, 49.45];
 
+// ── Columbia Gorge (functional, drone / ULS) ────────────────────────────────
+/** Centre of the Zenmuse L3 cloud0 footprint, UTM 10N → WGS84 (near Mosier, Oregon). */
+const COLUMBIA_GORGE: LonLat = [-121.4700074, 45.5520449];
+/** Plot CG-01 centre — a real GPS fix, straight from the patch's plot.json. */
+const CG01: LonLat = [-121.4688223, 45.5546394];
+
+/**
+ * The capture is one 31.7 ha drone cloud (cloud0), so CG-B01 carries its real footprint and the
+ * processed plot cut from it; the neighbouring blocks are demo stand-ins like the BC projects'.
+ */
+const CG_BLOCKS: BlockSpec[] = [
+  {
+    id: 'cg-b01',
+    name: 'CG-B01 Mosier Creek',
+    status: 'in_progress',
+    areaHa: 31.7,
+    // 87 m east / 290 m north of the footprint centre, so the block's outline sits on the patch
+    // that was actually processed (Plot CG-01) instead of beside it.
+    at: [87, 290],
+    extraPlots: [
+      {
+        id: 'pnw_l3_p01',
+        name: 'Plot CG-01',
+        center: CG01,
+        status: 'processed',
+        captureDate: '2026-12-14T13:18:50-08:00',
+        dataPath: '/data/plots/pnw_l3_p01',
+        summary: PNW_L3_P01_SUMMARY,
+      },
+    ],
+  },
+  {id: 'cg-b02', name: 'CG-B02 Rowena Bench', status: 'cruised', areaHa: 18.4, at: [1100, 600]},
+  {id: 'cg-b03', name: 'CG-B03 Seven Mile Hill', status: 'in_progress', areaHa: 24.1, at: [-1400, 900]},
+  {id: 'cg-b04', name: 'CG-B04 Dry Hollow', status: 'pending', areaHa: 12.8, at: [700, -1600]},
+  {id: 'cg-b05', name: 'CG-B05 Chenoweth Ridge', status: 'pending', areaHa: 20.5, at: [-1900, -800]},
+];
+
 const blk = (id: string, status: BlockSpec['status'], areaHa: number, at: [number, number]): BlockSpec => ({
   id: id.toLowerCase().replace(/\//g, '-'),
   name: id,
@@ -210,6 +278,25 @@ export const catalog: Project[] = [
     species: ['Chir pine'],
     targets: {sph: 600, minDbhCm: 15},
     blocks: blocks(7001, FR01, KS_BLOCKS, PROFILES.chirPine, {spacingM: 50, captureMonth: '2026-09'}),
+  },
+  {
+    // The only drone (ULS) project: captured with a Zenmuse L3 instead of the backpack rig, so its
+    // plots have real LiDAR colour but no walked path, no rig video and no species attribution.
+    id: 'pnw-columbia-gorge',
+    name: 'Columbia Gorge Drone Cruise',
+    client: 'Farmevo R&D',
+    region: 'Columbia River Gorge, Oregon',
+    country: 'United States',
+    status: 'active',
+    center: COLUMBIA_GORGE,
+    areaHa: 0,
+    lastCapture: '2026-12-14',
+    species: ['Unclassified'],
+    targets: {sph: 600, minDbhCm: 12.5},
+    blocks: blocks(9001, COLUMBIA_GORGE, CG_BLOCKS, PROFILES.douglasFir, {
+      spacingM: 100,
+      captureMonth: '2026-12',
+    }),
   },
   {
     id: 'bc-okanagan',

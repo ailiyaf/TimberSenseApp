@@ -11,6 +11,7 @@
     "lint": "biome check src/ --write",
     "sample": "python3 tools/make_sample.py testdata/fariy_1_test public/data/plots/sample",
     "plot:export": "python3 tools/prepare_plot.py testdata/fariy_1_test public/data/plots/fariy_1_test",
+    "plot:export:uls": "python3 tools/prepare_plot_uls.py testdata/pnw_zenmusel3_cloud0 public/data/plots/pnw_l3_p01 --cloud cloud0 --bbox 619485 5045682 619535 5045732 --name \"Plot CG-01\"",
     "plot:validate": "python3 tools/validate_plot.py"
   },
   "dependencies": {
